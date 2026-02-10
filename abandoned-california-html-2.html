@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abandoned California - Explore Ghost Towns & Ruins</title>
+  <meta name="description" content="Discover 30+ abandoned places in California. Ghost towns, ruins, and forgotten locations.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      background: #000;
+      color: #fff;
+      overflow: hidden;
+      height: 100vh;
+    }
+    
+    /* Header */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: linear-gradient(to right, #18181b, #7f1d1d, #18181b);
+      border-bottom: 3px solid #7f1d1d;
+      padding: 1rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .logo-icon { font-size: 2rem; }
+    
+    .logo-text h1 {
+      font-size: 1.25rem;
+      color: #ef4444;
+      font-weight: 900;
+      letter-spacing: 1px;
+      line-height: 1.2;
+    }
+    
+    .logo-text p {
+      font-size: 0.75rem;
+      color: #a1a1aa;
+      font-weight: 600;
+    }
+    
+    .nav-buttons {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    button {
+      background: linear-gradient(to bottom, #dc2626, #7f1d1d);
+      color: white;
+      border: 2px solid #450a0a;
+      padding: 0.6rem 1.2rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    
+    button:hover {
+      background: linear-gradient(to bottom, #ef4444, #991b1b);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+    }
+    
+    button:active { transform: translateY(0); }
+    
+    button.secondary {
+      background: linear-gradient(to bottom, #3f3f46, #18181b);
+      border-color: #52525b;
+    }
+    
+    button.secondary:hover {
+      background: linear-gradient(to bottom, #52525b, #27272a);
+    }
+    
+    /* Map */
+    #map {
+      position: fixed;
+      top: 70px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 0;
+    }
+    
+    .leaflet-container {
+      background: #1a1a1a;
+      font-family: inherit;
+    }
+    
+    /* Welcome Screen */
+    .welcome-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: linear-gradient(135deg, #000 0%, #18181b 50%, #450a0a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    
+    .welcome-content {
+      text-align: center;
+      max-width: 600px;
+    }
+    
+    .welcome-icon {
+      font-size: 6rem;
+      margin-bottom: 1.5rem;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.05); }
+    }
+    
+    .welcome-content h1 {
+      font-size: 4rem;
+      color: #ef4444;
+      font-weight: 900;
+      margin-bottom: 0.5rem;
+      letter-spacing: 2px;
+    }
+    
+    .welcome-content h2 {
+      font-size: 2rem;
+      color: #dc2626;
+      font-weight: 700;
+      margin-bottom: 2rem;
+    }
+    
+    .welcome-content p {
+      font-size: 1.25rem;
+      color: #d4d4d8;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+    
+    .welcome-content button {
+      font-size: 1.5rem;
+      padding: 1rem 3rem;
+    }
+    
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(0,0,0,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    
+    .modal-content {
+      background: #18181b;
+      border: 3px solid #7f1d1d;
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    
+    .modal-header h2 {
+      color: #ef4444;
+      font-size: 1.75rem;
+      font-weight: 900;
+    }
+    
+    .close-btn {
+      background: none;
+      border: none;
+      color: #71717a;
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 0;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .close-btn:hover {
+      color: #ef4444;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    /* Form */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    
+    .form-group label {
+      display: block;
+      color: #a1a1aa;
+      font-size: 0.875rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    input, textarea, select {
+      width: 100%;
+      padding: 0.75rem;
+      background: #27272a;
+      border: 2px solid #3f3f46;
+      border-radius: 6px;
+      color: white;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #ef4444;
+    }
+    
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    
+    .file-upload {
+      border: 2px dashed #3f3f46;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    
+    .file-upload:hover {
+      border-color: #ef4444;
+      background: #27272a;
+    }
+    
+    .file-upload input {
+      display: none;
+    }
+    
+    /* Location Card */
+    .location-card {
+      position: fixed;
+      bottom: 1rem;
+      left: 1rem;
+      z-index: 1000;
+      background: #18181b;
+      border: 3px solid #7f1d1d;
+      border-radius: 12px;
+      padding: 1.5rem;
+      max-width: 400px;
+      width: calc(100% - 2rem);
+      max-height: 70vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+    }
+    
+    .location-card h3 {
+      color: #ef4444;
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+      font-weight: 900;
+    }
+    
+    .location-card p {
+      color: #d4d4d8;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+    
+    .rating {
+      display: flex;
+      gap: 0.25rem;
+      margin: 0.5rem 0;
+    }
+    
+    .star {
+      font-size: 1.25rem;
+    }
+    
+    /* Legal Disclaimer */
+    .disclaimer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 4000;
+      background: linear-gradient(to top, rgba(220, 38, 38, 0.95), rgba(127, 29, 29, 0.95));
+      backdrop-filter: blur(10px);
+      border-top: 2px solid #dc2626;
+      padding: 1rem;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.5);
+      animation: slideUp 0.3s ease-out;
+    }
+    
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    
+    .disclaimer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    
+    .disclaimer-icon {
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+    
+    .disclaimer-text {
+      flex: 1;
+      min-width: 200px;
+    }
+    
+    .disclaimer-text h3 {
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 900;
+      margin-bottom: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .disclaimer-text p {
+      color: #fecaca;
+      font-size: 0.875rem;
+      line-height: 1.4;
+      margin: 0;
+    }
+    
+    .disclaimer-button {
+      background: rgba(255, 255, 255, 0.9);
+      color: #7f1d1d;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      font-weight: 900;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    
+    .disclaimer-button:hover {
+      background: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    
+    /* Footer */
+    .footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 500;
+      background: rgba(24, 24, 27, 0.95);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid #3f3f46;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      color: #a1a1aa;
+      text-align: center;
+    }
+    
+    .footer a {
+      color: #ef4444;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
+    .footer a:hover {
+      text-decoration: underline;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .nav-buttons {
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      button {
+        font-size: 0.8rem;
+        padding: 0.5rem 0.8rem;
+      }
+      
+      .welcome-content h1 {
+        font-size: 2.5rem;
+      }
+      
+      .welcome-content h2 {
+        font-size: 1.5rem;
+      }
+      
+      #map {
+        top: 140px;
+      }
+    }
+    
+    .admin-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #000;
+      font-size: 0.75rem;
+      font-weight: 900;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      margin-left: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Welcome Screen -->
+  <div id="welcomeScreen" class="welcome-screen">
+    <div class="welcome-content">
+      <div class="welcome-icon">🏚️</div>
+      <h1>ABANDONED</h1>
+      <h2>CALIFORNIA</h2>
+      <p><strong>Discover forgotten locations</strong> across California. Ghost towns, abandoned hospitals, sunken cities, and hidden ruins.</p>
+      <p style="color: #fca5a5; font-size: 0.875rem; margin-top: 1rem; font-weight: 600;">
+        ⚠️ Always respect private property, obtain permission, and follow all local laws. Trespassing is illegal.
+      </p>
+      <button onclick="acceptDisclaimer()">I UNDERSTAND - START EXPLORING</button>
+    </div>
+  </div>
+
+  <!-- Legal Disclaimer Banner -->
+  <div id="disclaimerBanner" class="disclaimer hidden">
+    <div class="disclaimer-content">
+      <div class="disclaimer-icon">⚠️</div>
+      <div class="disclaimer-text">
+        <h3>Legal Notice</h3>
+        <p>We do not endorse or encourage trespassing. Always respect private property, obtain proper permissions, and follow all local, state, and federal laws. Many locations are dangerous and legally off-limits.</p>
+      </div>
+      <button class="disclaimer-button" onclick="closeDisclaimer()">I UNDERSTAND</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer id="footer" class="footer hidden">
+    <p>
+      <strong>Abandoned California</strong> • 
+      Educational purposes only • 
+      Always respect private property • 
+      <a href="#" onclick="showLegalInfo(); return false;">Legal Information</a> • 
+      © 2024 All Rights Reserved
+    </p>
+  </footer>
+
+  <!-- Header -->
+  <header class="header hidden" id="header">
+    <div class="header-content">
+      <div class="logo">
+        <div class="logo-icon">📍</div>
+        <div class="logo-text">
+          <h1>ABANDONED CALIFORNIA</h1>
+          <p id="locationCount">0 Locations</p>
+        </div>
+      </div>
+      <div class="nav-buttons">
+        <button onclick="showAddLocation()">+ Add Location</button>
+        <button class="secondary" onclick="showSetUsername()">
+          <span id="usernameDisplay">Anonymous</span>
+          <span id="adminBadge" class="admin-badge hidden">ADMIN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Map -->
+  <div id="map" class="hidden"></div>
+
+  <!-- Mobile Ad Banner (Top) -->
+  <div id="mobileAdBanner" class="ad-mobile-banner hidden">
+    <div class="ad-banner" style="margin: 0; min-height: 50px;">
+      <span class="ad-label">Advertisement</span>
+      <div class="ad-content">
+        <p style="color: #a1a1aa; font-size: 0.875rem; margin: 0;">
+          <!-- Google AdSense Mobile Banner - Replace with your ad code -->
+          Your Mobile Ad Here (320x50 or 320x100)
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar Ad (Desktop) -->
+  <div id="sidebarAd" class="ad-sidebar hidden">
+    <div class="ad-banner" style="min-height: 250px; margin-bottom: 1rem;">
+      <span class="ad-label">Advertisement</span>
+      <div class="ad-content">
+        <p style="color: #a1a1aa; font-size: 0.875rem;">
+          <!-- Google AdSense Sidebar - Replace with your ad code -->
+          Your Sidebar Ad Here<br>(300x250)
+        </p>
+      </div>
+    </div>
+    
+    <div class="ad-banner" style="min-height: 600px;">
+      <span class="ad-label">Advertisement</span>
+      <div class="ad-content">
+        <p style="color: #a1a1aa; font-size: 0.875rem;">
+          <!-- Google AdSense Large Sidebar - Replace with your ad code -->
+          Your Sidebar Ad Here<br>(300x600)
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Location Modal -->
+  <div id="addLocationModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>+ Add Location</h2>
+        <button class="close-btn" onclick="closeModal('addLocationModal')">×</button>
+      </div>
+      
+      <!-- In-Modal Ad -->
+      <div class="ad-banner" style="min-height: 90px; margin-bottom: 1rem;">
+        <span class="ad-label">Advertisement</span>
+        <div class="ad-content">
+          <p style="color: #a1a1aa; font-size: 0.875rem; margin: 0;">
+            <!-- Google AdSense In-Content - Replace with your ad code -->
+            Your Ad Here (468x60 or responsive)
+          </p>
+        </div>
+      </div>
+      
+      <form onsubmit="addLocation(event)">
+        <div class="form-group">
+          <label>Name *</label>
+          <input type="text" id="newLocationName" required placeholder="e.g., Abandoned Factory">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="newLocationDesc" placeholder="Tell us about this place..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Rating (1-5)</label>
+          <select id="newLocationRating">
+            <option value="5">5 Stars - Excellent</option>
+            <option value="4">4 Stars - Good</option>
+            <option value="3">3 Stars - Average</option>
+            <option value="2">2 Stars - Poor</option>
+            <option value="1">1 Star - Bad</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Photo (Optional)</label>
+          <div class="file-upload" onclick="document.getElementById('photoInput').click()">
+            <input type="file" id="photoInput" accept="image/*" onchange="handlePhotoSelect(event)">
+            <div id="photoPreview">
+              <p style="color: #a1a1aa; margin-bottom: 0.5rem;">Click to upload photo</p>
+              <p style="color: #71717a; font-size: 0.875rem;">JPG, PNG, or GIF</p>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Latitude *</label>
+          <input type="number" step="any" id="newLocationLat" required placeholder="e.g., 34.0522">
+        </div>
+        <div class="form-group">
+          <label>Longitude *</label>
+          <input type="number" step="any" id="newLocationLng" required placeholder="e.g., -118.2437">
+        </div>
+        <button type="submit" style="width: 100%; padding: 1rem;">Add Location</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Set Username Modal -->
+  <div id="usernameModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Set Username</h2>
+        <button class="close-btn" onclick="closeModal('usernameModal')">×</button>
+      </div>
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="usernameInput" placeholder="Enter your name (optional)">
+      </div>
+      <div class="form-group">
+        <label>Admin Password (Optional)</label>
+        <input type="password" id="adminPasswordInput" placeholder="Enter admin password to enable admin mode">
+        <p style="font-size: 0.75rem; color: #71717a; margin-top: 0.5rem;">Leave blank for regular user access</p>
+      </div>
+      <button onclick="setUsername()" style="width: 100%; padding: 1rem;">Save</button>
+    </div>
+  </div>
+
+  <!-- Location Detail Card -->
+  <div id="locationCard" class="location-card hidden">
+    <button class="close-btn" onclick="closeLocationCard()" style="float: right;">×</button>
+    <div id="cardPhoto" style="margin-bottom: 1rem;"></div>
+    <h3 id="cardTitle"></h3>
+    <div id="cardRating" class="rating"></div>
+    <p id="cardDescription"></p>
+    <p id="cardAddedBy" style="font-size: 0.875rem; color: #71717a; margin-top: 0.5rem;"></p>
+    
+    <!-- Ad in Location Card -->
+    <div class="ad-banner" style="min-height: 90px; margin: 1rem 0;">
+      <span class="ad-label">Advertisement</span>
+      <div class="ad-content">
+        <p style="color: #a1a1aa; font-size: 0.875rem; margin: 0;">
+          <!-- Google AdSense - Replace with your ad code -->
+          Your Ad Here (300x250 or responsive)
+        </p>
+      </div>
+    </div>
+    
+    <div style="background: #27272a; border-left: 3px solid #dc2626; padding: 0.75rem; margin: 1rem 0; border-radius: 4px;">
+      <p style="font-size: 0.75rem; color: #fca5a5; margin: 0; font-weight: 600;">
+        ⚠️ Always obtain permission before visiting. Trespassing is illegal and dangerous.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+      <button onclick="openInMaps()" style="flex: 1;">Open in Maps</button>
+      <button id="deleteBtn" onclick="deleteLocation()" style="background: linear-gradient(to bottom, #dc2626, #7f1d1d); flex: 0 0 auto; padding: 0.6rem 1rem;" class="hidden">Delete</button>
+    </div>
+  </div>
+
+  <!-- Legal Information Modal -->
+  <div id="legalModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Legal Information</h2>
+        <button class="close-btn" onclick="closeModal('legalModal')">×</button>
+      </div>
+      <div style="max-height: 400px; overflow-y: auto; padding-right: 0.5rem;">
+        <h3 style="color: #ef4444; font-size: 1.125rem; margin-bottom: 1rem;">Disclaimer & Terms of Use</h3>
+        
+        <p style="margin-bottom: 1rem; line-height: 1.6; color: #d4d4d8;">
+          <strong>Abandoned California</strong> is an educational platform for documenting and sharing information about historical and abandoned locations in California.
+        </p>
+        
+        <h4 style="color: #ef4444; font-size: 1rem; margin: 1.5rem 0 0.5rem;">No Endorsement of Trespassing</h4>
+        <p style="margin-bottom: 1rem; line-height: 1.6; color: #d4d4d8;">
+          We <strong>DO NOT</strong> endorse, encourage, or support trespassing on private property or entering restricted areas. Many locations featured on this site are:
+        </p>
+        <ul style="margin-left: 1.5rem; margin-bottom: 1rem; color: #d4d4d8; line-height: 1.8;">
+          <li>Private property requiring explicit permission</li>
+          <li>Legally restricted or off-limits</li>
+          <li>Structurally unsafe and dangerous</li>
+          <li>Protected historical sites with regulations</li>
+        </ul>
+        
+        <h4 style="color: #ef4444; font-size: 1rem; margin: 1.5rem 0 0.5rem;">User Responsibility</h4>
+        <p style="margin-bottom: 1rem; line-height: 1.6; color: #d4d4d8;">
+          Users are solely responsible for:
+        </p>
+        <ul style="margin-left: 1.5rem; margin-bottom: 1rem; color: #d4d4d8; line-height: 1.8;">
+          <li>Researching property ownership and access rights</li>
+          <li>Obtaining proper permissions before visiting</li>
+          <li>Following all local, state, and federal laws</li>
+          <li>Understanding and accepting all risks</li>
+          <li>Respecting "No Trespassing" signs and barriers</li>
+        </ul>
+        
+        <h4 style="color: #ef4444; font-size: 1rem; margin: 1.5rem 0 0.5rem;">Liability Disclaimer</h4>
+        <p style="margin-bottom: 1rem; line-height: 1.6; color: #d4d4d8;">
+          Abandoned California and its operators assume <strong>NO LIABILITY</strong> for any injuries, damages, legal consequences, or other issues arising from visiting any location featured on this platform. Use this information at your own risk.
+        </p>
+        
+        <h4 style="color: #ef4444; font-size: 1rem; margin: 1.5rem 0 0.5rem;">User-Generated Content</h4>
+        <p style="margin-bottom: 1rem; line-height: 1.6; color: #d4d4d8;">
+          Locations are submitted by community members. We do not verify:
+        </p>
+        <ul style="margin-left: 1.5rem; margin-bottom: 1rem; color: #d4d4d8; line-height: 1.8;">
+          <li>Accuracy of location information</li>
+          <li>Legal access rights</li>
+          <li>Safety conditions</li>
+          <li>Current status of properties</li>
+        </ul>
+        
+        <h4 style="color: #ef4444; font-size: 1rem; margin: 1.5rem 0 0.5rem;">Respect & Ethics</h4>
+        <p style="margin-bottom: 1rem; line-height: 1.6; color: #d4d4d8;">
+          We encourage responsible exploration that respects:
+        </p>
+        <ul style="margin-left: 1.5rem; margin-bottom: 1rem; color: #d4d4d8; line-height: 1.8;">
+          <li>Private property rights</li>
+          <li>Historical preservation</li>
+          <li>Environmental protection</li>
+          <li>Community safety and concerns</li>
+          <li>The "Leave No Trace" principle</li>
+        </ul>
+        
+        <p style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #3f3f46; color: #71717a; font-size: 0.875rem;">
+          By using this platform, you acknowledge that you have read, understood, and agree to these terms.
+        </p>
+      </div>
+      <button onclick="closeModal('legalModal')" style="width: 100%; margin-top: 1rem; padding: 1rem;">Close</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+  <script>
+    // Storage
+    const storage = {
+      get: (key) => {
+        const data = localStorage.getItem(key);
+        return data ? JSON.parse(data) : null;
+      },
+      set: (key, value) => {
+        localStorage.setItem(key, JSON.stringify(value));
+      },
+      getList: (prefix) => {
+        const items = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key.startsWith(prefix)) {
+            items.push(storage.get(key));
+          }
+        }
+        return items;
+      }
+    };
+
+    // Default locations (empty - users add their own)
+    const DEFAULT_LOCATIONS = [];
+
+    let map, locations = [], selectedLocation = null;
+    let username = storage.get('username') || 'Anonymous';
+    let selectedPhoto = null;
+    let isAdmin = false;
+    let disclaimerAccepted = false;
+    
+    // CHANGE THIS PASSWORD TO YOUR OWN SECRET PASSWORD
+    const ADMIN_PASSWORD = 'admin123';
+
+    // Initialize
+    function init() {
+      // Load locations
+      const saved = storage.getList('loc:');
+      locations = saved;
+      
+      updateLocationCount();
+      
+      // Load username and admin status
+      if (username !== 'Anonymous') {
+        document.getElementById('usernameDisplay').textContent = username;
+      }
+      
+      // Check if user is admin
+      const savedAdmin = storage.get('isAdmin');
+      if (savedAdmin === true) {
+        isAdmin = true;
+        showAdminBadge();
+      }
+      
+      // Check if disclaimer was accepted
+      const savedDisclaimer = storage.get('disclaimerAccepted');
+      if (savedDisclaimer === true) {
+        disclaimerAccepted = true;
+      }
+    }
+
+    function acceptDisclaimer() {
+      disclaimerAccepted = true;
+      storage.set('disclaimerAccepted', true);
+      startExploring();
+    }
+
+    function startExploring() {
+      document.getElementById('welcomeScreen').classList.add('hidden');
+      document.getElementById('header').classList.remove('hidden');
+      document.getElementById('map').classList.remove('hidden');
+      document.getElementById('footer').classList.remove('hidden');
+      document.getElementById('mobileAdBanner').classList.remove('hidden');
+      document.getElementById('sidebarAd').classList.remove('hidden');
+      
+      // Show disclaimer banner for first 10 seconds
+      if (!storage.get('disclaimerBannerShown')) {
+        document.getElementById('disclaimerBanner').classList.remove('hidden');
+        setTimeout(() => {
+          document.getElementById('disclaimerBanner').classList.add('hidden');
+          storage.set('disclaimerBannerShown', true);
+        }, 10000);
+      }
+      
+      initMap();
+    }
+
+    function closeDisclaimer() {
+      document.getElementById('disclaimerBanner').classList.add('hidden');
+      storage.set('disclaimerBannerShown', true);
+    }
+
+    function showLegalInfo() {
+      document.getElementById('legalModal').classList.remove('hidden');
+    }
+
+    function showAdminBadge() {
+      document.getElementById('adminBadge').classList.remove('hidden');
+    }
+
+    function handlePhotoSelect(event) {
+      const file = event.target.files[0];
+      if (file && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          selectedPhoto = e.target.result;
+          document.getElementById('photoPreview').innerHTML = `
+            <img src="${selectedPhoto}" style="max-width: 100%; max-height: 200px; border-radius: 6px;">
+            <p style="color: #22c55e; font-size: 0.875rem; margin-top: 0.5rem;">Photo selected</p>
+          `;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function initMap() {
+      if (map) return; // Prevent multiple initializations
+      
+      map = L.map('map').setView([36.7783, -119.4179], 6);
+      
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19
+      }).addTo(map);
+      
+      // Add markers
+      locations.forEach(loc => {
+        addMarkerToMap(loc);
+      });
+    }
+
+    function addMarkerToMap(loc) {
+      const icon = L.divIcon({
+        html: `<div style="font-size: 24px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));">📍</div>`,
+        iconSize: [30, 30],
+        className: ''
+      });
+      
+      L.marker([loc.lat, loc.lng], { icon })
+        .bindPopup(loc.name)
+        .addTo(map)
+        .on('click', () => showLocationCard(loc));
+    }
+
+    function showLocationCard(loc) {
+      selectedLocation = loc;
+      document.getElementById('cardTitle').textContent = loc.name;
+      document.getElementById('cardDescription').textContent = loc.description || 'No description available.';
+      
+      const stars = '★'.repeat(loc.rating || 3);
+      document.getElementById('cardRating').textContent = stars;
+      
+      // Show photo if exists
+      const photoDiv = document.getElementById('cardPhoto');
+      if (loc.photo) {
+        photoDiv.innerHTML = `<img src="${loc.photo}" style="width: 100%; max-height: 250px; object-fit: cover; border-radius: 8px; border: 2px solid #3f3f46;">`;
+      } else {
+        photoDiv.innerHTML = '';
+      }
+      
+      // Show who added it
+      const addedByDiv = document.getElementById('cardAddedBy');
+      if (loc.addedBy) {
+        addedByDiv.textContent = `Added by ${loc.addedBy}`;
+      } else {
+        addedByDiv.textContent = '';
+      }
+      
+      // Show delete button only for admin
+      const deleteBtn = document.getElementById('deleteBtn');
+      if (isAdmin) {
+        deleteBtn.classList.remove('hidden');
+      } else {
+        deleteBtn.classList.add('hidden');
+      }
+      
+      document.getElementById('locationCard').classList.remove('hidden');
+      
+      map.setView([loc.lat, loc.lng], 12);
+    }
+
+    function closeLocationCard() {
+      document.getElementById('locationCard').classList.add('hidden');
+      selectedLocation = null;
+    }
+
+    function openInMaps() {
+      if (!selectedLocation) return;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const url = isIOS ? 
+        `maps://maps.apple.com/?q=${encodeURIComponent(selectedLocation.name)}&ll=${selectedLocation.lat},${selectedLocation.lng}` :
+        `https://www.google.com/maps/search/?api=1&query=${selectedLocation.lat},${selectedLocation.lng}`;
+      window.open(url, '_blank');
+    }
+
+    function showAddLocation() {
+      document.getElementById('addLocationModal').classList.remove('hidden');
+    }
+
+    function showSetUsername() {
+      document.getElementById('usernameInput').value = username === 'Anonymous' ? '' : username;
+      document.getElementById('adminPasswordInput').value = '';
+      document.getElementById('usernameModal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function setUsername() {
+      const input = document.getElementById('usernameInput').value.trim();
+      const passwordInput = document.getElementById('adminPasswordInput').value;
+      
+      username = input || 'Anonymous';
+      storage.set('username', username);
+      document.getElementById('usernameDisplay').textContent = username;
+      
+      // Check admin password
+      if (passwordInput === ADMIN_PASSWORD) {
+        isAdmin = true;
+        storage.set('isAdmin', true);
+        showAdminBadge();
+        alert('Admin access granted!');
+      } else if (passwordInput && passwordInput !== ADMIN_PASSWORD) {
+        alert('Incorrect admin password');
+      }
+      
+      closeModal('usernameModal');
+    }
+
+    function addLocation(e) {
+      e.preventDefault();
+      
+      // Validate inputs
+      const name = document.getElementById('newLocationName').value.trim();
+      const lat = parseFloat(document.getElementById('newLocationLat').value);
+      const lng = parseFloat(document.getElementById('newLocationLng').value);
+      
+      if (!name) {
+        alert('Please enter a location name');
+        return;
+      }
+      
+      if (isNaN(lat) || isNaN(lng) || lat < 32 || lat > 42 || lng < -125 || lng > -114) {
+        alert('Please enter valid California coordinates\nLatitude: 32-42\nLongitude: -125 to -114');
+        return;
+      }
+      
+      const newLoc = {
+        id: 'loc:' + Date.now(),
+        name: name,
+        description: document.getElementById('newLocationDesc').value.trim(),
+        rating: parseInt(document.getElementById('newLocationRating').value),
+        lat: lat,
+        lng: lng,
+        photo: selectedPhoto,
+        addedBy: username,
+        addedAt: new Date().toISOString()
+      };
+      
+      storage.set(newLoc.id, newLoc);
+      locations.push(newLoc);
+      
+      // Add marker to map
+      addMarkerToMap(newLoc);
+      
+      map.setView([newLoc.lat, newLoc.lng], 12);
+      
+      updateLocationCount();
+      closeModal('addLocationModal');
+      
+      // Reset form
+      e.target.reset();
+      selectedPhoto = null;
+      document.getElementById('photoPreview').innerHTML = `
+        <p style="color: #a1a1aa; margin-bottom: 0.5rem;">Click to upload photo</p>
+        <p style="color: #71717a; font-size: 0.875rem;">JPG, PNG, or GIF</p>
+      `;
+      
+      alert('Location added successfully!');
+    }
+
+    function deleteLocation() {
+      if (!selectedLocation) return;
+      
+      // Check if user is admin
+      if (!isAdmin) {
+        alert('Only the admin can delete locations.');
+        return;
+      }
+      
+      if (!confirm('Are you sure you want to delete this location?')) return;
+      
+      // Remove from storage
+      localStorage.removeItem(selectedLocation.id);
+      
+      // Remove from array
+      locations = locations.filter(loc => loc.id !== selectedLocation.id);
+      
+      // Close card
+      closeLocationCard();
+      
+      // Reload map
+      updateLocationCount();
+      
+      alert('Location deleted successfully!');
+      
+      // Refresh page to reload markers
+      location.reload();
+    }
+
+    function updateLocationCount() {
+      document.getElementById('locationCount').textContent = locations.length + ' Locations';
+    }
+
+    // Start
+    init();
+  </script>
+</body>
+</html>
